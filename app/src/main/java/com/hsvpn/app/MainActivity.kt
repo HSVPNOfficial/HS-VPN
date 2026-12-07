@@ -13,7 +13,7 @@ import android.graphics.Color
 
 class MainActivity : Activity() {
 
-    private var connected = false
+    private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +39,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
 
-        val status = TextView(this).apply {
+        status = TextView(this).apply {
             text = "Not Connected"
             textSize = 20f
             setTextColor(Color.WHITE)
@@ -53,18 +53,8 @@ class MainActivity : Activity() {
                 if (intent != null) {
                     startActivityForResult(intent, 100)
                 } else {
-                    onActivityResult(100, RESULT_OK, null)
+                    status.text = "Permission granted — server setup pending"
                 }
-            }
-        }
-
-        connectButton.setOnClickListener {
-            val intent = VpnService.prepare(this@MainActivity)
-            if (intent != null) {
-                startActivityForResult(intent, 100)
-            } else {
-                status.text = "VPN permission granted"
-                status.setTextColor(Color.GREEN)
             }
         }
 
@@ -82,5 +72,21 @@ class MainActivity : Activity() {
         layout.addView(server)
 
         setContentView(layout)
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == 100) {
+            status.text = if (resultCode == RESULT_OK) {
+                "Permission granted — server setup pending"
+            } else {
+                "VPN permission denied"
+            }
+        }
     }
 }
