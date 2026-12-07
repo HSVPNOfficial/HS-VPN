@@ -16,3 +16,7 @@ android {
         versionName = "1.0"
     }
 }
+
+dependencies {
+    implementation("com.wireguard.android:tunnel:1.0.20230706")
+}
